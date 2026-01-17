@@ -5,7 +5,7 @@ description = "Persona Generator - Automated account registration for Outlook, G
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-    "browser-use>=0.1.0",
+    "browser-use==0.11.3",
     "python-dotenv>=1.0.0",
     "httpx>=0.27.0",
 ]

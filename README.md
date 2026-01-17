@@ -78,25 +78,25 @@ NOTIFICATION_TO_EMAILS=recipient1@email.com,recipient2@email.com
 Run database migrations to create the schema:
 
 ```bash
-python database/init_db.py migrate
+uv run ./database/init_db.py migrate
 ```
 
 Optionally, seed with test data:
 
 ```bash
-python database/init_db.py seed
+uv run ./database/init_db.py seed
 ```
 
 To view all accounts:
 
 ```bash
-python database/init_db.py show
+uv run ./database/init_db.py show
 ```
 
 To reset database (delete and recreate):
 
 ```bash
-python database/init_db.py reset
+uv run ./database/init_db.py reset
 ```
 
 ## Database Schema
@@ -150,26 +150,67 @@ Stores registered Outlook email information:
 List all accounts and their registration status:
 
 ```bash
-python register_outlook.py --list
+uv run ./register_outlook.py --list
+```
+
+View detailed registration info for a specific account:
+
+```bash
+uv run ./register_outlook.py --show 1
 ```
 
 Register a specific account:
 
 ```bash
-python register_outlook.py --account-id 1
+uv run ./register_outlook.py --account-id 1
 ```
 
 Register all pending accounts:
 
 ```bash
-python register_outlook.py --all
+uv run ./register_outlook.py --all
 ```
 
 Specify a custom CDP URL:
 
 ```bash
-python register_outlook.py --all --cdp-url "ws://127.0.0.1:10000/devtools/browser/xxx"
+uv run ./register_outlook.py --all --cdp-url "ws://127.0.0.1:10000/devtools/browser/xxx"
 ```
+
+### Continue Interrupted Registration
+
+If registration is blocked by CAPTCHA or verification that requires human intervention:
+
+1. The system will mark the registration as "blocked" and show a message
+2. Complete the CAPTCHA or verification manually in the browser
+3. Run the continue command to resume registration:
+
+```bash
+uv run ./register_outlook.py --continue 1
+```
+
+The `--continue` option will:
+- Check the current page state in the active browser tab
+- Complete any remaining registration steps
+- Report success or failure
+
+**Note**: Do not close the browser tab between the blocked state and running `--continue`.
+
+### Reset Registration Status
+
+To reset an account's Outlook registration (delete the outlook record and start fresh):
+
+```bash
+# With confirmation prompt
+uv run ./register_outlook.py --reset 1
+
+# Skip confirmation
+uv run ./register_outlook.py --reset 1 --force
+```
+
+This is useful when:
+- A registration failed and you want to retry with fresh credentials
+- You want to re-register an account with different settings
 
 ## Notifications
 
