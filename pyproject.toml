@@ -1,0 +1,15 @@
+[project]
+name = "persona-generator"
+version = "0.1.0"
+description = "Persona Generator"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "browser-use>=0.1.0",
+    "python-dotenv>=1.0.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pre-commit>=3.0.0",
+]
