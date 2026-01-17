@@ -1,5 +1,13 @@
 # Persona Generator
 
+Automated account registration tool for Outlook, Gmail, and Twitter using [browser-use](https://github.com/browser-use/browser-use) with BitBrowser fingerprint browser.
+
+## Features
+
+- 📧 Automated Outlook email registration
+- 🔔 Notification system (Email, DingTalk)
+- 🗄️ SQLite database for account management
+- 🤖 AI-powered browser automation with browser-use
 
 ## Quick Start
 
@@ -7,6 +15,8 @@
 
 - Python 3.11+
 - [uv](https://github.com/astral-sh/uv) package manager
+- [BitBrowser](https://www.bitbrowser.net/) fingerprint browser
+- Browser-Use API key (get free credits at https://cloud.browser-use.com/new-api-key)
 
 ### 2. Install uv
 
@@ -38,38 +48,189 @@ uvx browser-use install
 
 ### 6. Configure Environment Variables
 
-Create a `.env` file and add your API key:
+```bash
+cp .env.example .env
+```
+
+Edit `.env` and fill in your credentials:
 
 ```bash
-touch .env
-```
-
-For Browser Use (recommended):
-```
+# Required
 BROWSER_USE_API_KEY=your_api_key_here
+
+# BitBrowser CDP URL (get this from BitBrowser after opening a browser window)
+BITBROWSER_CDP_URL=ws://127.0.0.1:9222/devtools/browser/your-browser-id
+
+# Optional: DingTalk notifications
+DINGTALK_WEBHOOK_URL=https://oapi.dingtalk.com/robot/send?access_token=YOUR_TOKEN
+
+# Optional: Email notifications
+SMTP_HOST=smtp.gmail.com
+SMTP_PORT=587
+SMTP_USER=your_email@gmail.com
+SMTP_PASSWORD=your_app_password
+NOTIFICATION_FROM_EMAIL=your_email@gmail.com
+NOTIFICATION_TO_EMAILS=recipient1@email.com,recipient2@email.com
 ```
 
-Get free credits: https://cloud.browser-use.com/new-api-key
+### 7. Initialize Database
 
-Other supported LLMs:
-```
-# Google Gemini
-GOOGLE_API_KEY=your_google_api_key
-
-# OpenAI
-OPENAI_API_KEY=your_openai_api_key
-
-# Anthropic
-ANTHROPIC_API_KEY=your_anthropic_api_key
-
-# DeepSeek
-DEEPSEEK_API_KEY=your_deepseek_api_key
-```
-
-### 7. Run Example
+Run database migrations to create the schema:
 
 ```bash
-uv run xx.py
+python database/init_db.py migrate
+```
+
+Optionally, seed with test data:
+
+```bash
+python database/init_db.py seed
+```
+
+To view all accounts:
+
+```bash
+python database/init_db.py show
+```
+
+To reset database (delete and recreate):
+
+```bash
+python database/init_db.py reset
+```
+
+## Database Schema
+
+### Account Table
+
+Stores persona information for account registration:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | INTEGER | Primary key |
+| account_name | TEXT | Display name (can include emoji) |
+| username | TEXT | Unique @handle |
+| email_address | TEXT | Base email for registration |
+| birthday | DATE | Birthday for verification |
+| bio | TEXT | User bio (nullable) |
+| avatar_prompt | TEXT | Prompt for avatar generation |
+| avatar_url | TEXT | URL if avatar exists |
+| header_picture_prompt | TEXT | Prompt for header image |
+| header_picture_url | TEXT | URL if header exists |
+| location | TEXT | User location |
+
+### Outlook Table
+
+Stores registered Outlook email information:
+
+| Field | Type | Description |
+|-------|------|-------------|
+| id | INTEGER | Primary key |
+| account_id | INTEGER | Foreign key to account |
+| email | TEXT | Registered Outlook email |
+| password | TEXT | Account password |
+| first_name | TEXT | Registration first name |
+| last_name | TEXT | Registration last name |
+| birthday | DATE | Registration birthday |
+| country | TEXT | Registration country |
+| registration_status | TEXT | pending/success/failed/blocked |
+| registration_error | TEXT | Error message if failed |
+
+## Usage
+
+### Start BitBrowser
+
+1. Open BitBrowser and create a browser profile
+2. Start the browser profile
+3. Copy the CDP URL from BitBrowser (usually shown in the debug info)
+4. Update `BITBROWSER_CDP_URL` in your `.env` file
+
+### Register Outlook Accounts
+
+List all accounts and their registration status:
+
+```bash
+python register_outlook.py --list
+```
+
+Register a specific account:
+
+```bash
+python register_outlook.py --account-id 1
+```
+
+Register all pending accounts:
+
+```bash
+python register_outlook.py --all
+```
+
+Specify a custom CDP URL:
+
+```bash
+python register_outlook.py --all --cdp-url "ws://127.0.0.1:10000/devtools/browser/xxx"
+```
+
+## Notifications
+
+The system sends notifications when:
+- Registration fails
+- Registration is blocked (CAPTCHA, verification required)
+- Human intervention is needed
+
+### Supported Backends
+
+1. **DingTalk**: Sends markdown messages to a DingTalk robot webhook
+2. **Email**: Sends HTML/text emails via SMTP
+
+### Adding Custom Notification Backends
+
+Create a new backend by extending `NotificationBackend`:
+
+```python
+from src.notifications.base import NotificationBackend, Notification
+
+class MyCustomBackend(NotificationBackend):
+    @property
+    def name(self) -> str:
+        return "my_backend"
+    
+    def is_configured(self) -> bool:
+        # Check if backend is properly configured
+        return True
+    
+    async def send(self, notification: Notification) -> bool:
+        # Implement sending logic
+        return True
+```
+
+## Project Structure
+
+```
+persona-generator/
+├── database/
+│   ├── migrations/           # SQL migration files
+│   │   ├── 001_create_account_table.sql
+│   │   └── 002_create_outlook_table.sql
+│   ├── seeds/                # Test data
+│   │   └── 001_test_accounts.sql
+│   ├── init_db.py            # Database initialization script
+│   └── account.db            # SQLite database (created after init)
+├── src/
+│   ├── models/               # Database models
+│   │   ├── account.py
+│   │   ├── outlook.py
+│   │   └── database.py
+│   ├── notifications/        # Notification backends
+│   │   ├── base.py
+│   │   ├── email_backend.py
+│   │   └── dingtalk_backend.py
+│   └── registration/         # Registration automation
+│       └── outlook.py
+├── register_outlook.py       # CLI entry point
+├── pyproject.toml
+├── .env.example
+└── README.md
 ```
 
 ## Common Commands
@@ -98,10 +259,10 @@ uv sync --upgrade
 
 ```bash
 # Run Python script
-uv run xx.py
+uv run register_outlook.py --list
 
 # Or run directly after activating virtual environment
-python xx.py
+python register_outlook.py --all
 ```
 
 ### Browser Use Related
@@ -113,6 +274,30 @@ uvx browser-use install
 # Check installed version
 python -c "import browser_use; print(browser_use.__version__)"
 ```
+
+## Troubleshooting
+
+### CAPTCHA or Verification Required
+
+If the registration process encounters CAPTCHA or phone verification:
+1. The system will mark the registration as "blocked"
+2. A notification will be sent
+3. Complete the verification manually in the browser
+4. Re-run the registration
+
+### Browser Connection Failed
+
+Ensure:
+1. BitBrowser is running
+2. The browser profile is started
+3. The CDP URL is correct (check BitBrowser debug info)
+
+### Rate Limiting
+
+Microsoft may rate-limit registration attempts. The system automatically adds delays between registrations, but you may need to:
+1. Wait a few hours before retrying
+2. Use different browser profiles
+3. Use proxies
 
 ## Resources
 

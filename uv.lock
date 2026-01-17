@@ -238,28 +238,6 @@ wheels = [
 ]
 
 [[package]]
-name = "browser-use-exp"
-version = "0.1.0"
-source = { virtual = "." }
-dependencies = [
-    { name = "browser-use" },
-    { name = "python-dotenv" },
-]
-
-[package.optional-dependencies]
-dev = [
-    { name = "pre-commit" },
-]
-
-[package.metadata]
-requires-dist = [
-    { name = "browser-use", specifier = ">=0.1.0" },
-    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.0.0" },
-    { name = "python-dotenv", specifier = ">=1.0.0" },
-]
-provides-extras = ["dev"]
-
-[[package]]
 name = "browser-use-sdk"
 version = "2.0.12"
 source = { registry = "https://pypi.org/simple" }
@@ -1366,6 +1344,30 @@ sdist = { url = "https://files.pythonhosted.org/packages/94/f4/4690ecb5d70023ce6
 wheels = [
     { url = "https://files.pythonhosted.org/packages/b5/df/c306f7375d42bafb379934c2df4c2fa3964656c8c782bac75ee10c102818/openai-2.15.0-py3-none-any.whl", hash = "sha256:6ae23b932cd7230f7244e52954daa6602716d6b9bf235401a107af731baea6c3", size = 1067879, upload-time = "2026-01-09T22:10:06.446Z" },
 ]
+
+[[package]]
+name = "persona-generator"
+version = "0.1.0"
+source = { virtual = "." }
+dependencies = [
+    { name = "browser-use" },
+    { name = "httpx" },
+    { name = "python-dotenv" },
+]
+
+[package.optional-dependencies]
+dev = [
+    { name = "pre-commit" },
+]
+
+[package.metadata]
+requires-dist = [
+    { name = "browser-use", specifier = ">=0.1.0" },
+    { name = "httpx", specifier = ">=0.27.0" },
+    { name = "pre-commit", marker = "extra == 'dev'", specifier = ">=3.0.0" },
+    { name = "python-dotenv", specifier = ">=1.0.0" },
+]
+provides-extras = ["dev"]
 
 [[package]]
 name = "pfzy"
